@@ -1,0 +1,35 @@
+# ---------------------------------------------------------------------------
+# MediBook - Apache configuration (XAMPP)
+#
+# The app routes through index.php using PATH_INFO (/index.php/route), so no
+# rewrite rules are required. The block below is optional: it additionally
+# enables pretty URLs like /doctors/12 by passing the path to the front
+# controller. Comment it out if you prefer explicit /index.php/... links.
+# ---------------------------------------------------------------------------
+
+<IfModule mod_rewrite.c>
+    RewriteEngine On
+
+    # Optional pretty URLs -> index.php/<route> via PATH_INFO.
+    # /doctors/12 becomes /index.php/doctors/12 internally; REQUEST_URI is left
+    # untouched so current_route() still resolves the route correctly.
+    RewriteCond %{REQUEST_FILENAME} !-f
+    RewriteCond %{REQUEST_FILENAME} !-d
+    RewriteRule ^ index.php%{REQUEST_URI} [L,QSA]
+</IfModule>
+
+<IfModule mod_php.c>
+    AcceptPathInfo On
+</IfModule>
+
+# Never serve these directly.
+<FilesMatch "^(config\.php|router\.php|README\.md|\.env|.*\.sql)$">
+    Require all denied
+</FilesMatch>
+
+<IfModule mod_headers.c>
+    Header set X-Content-Type-Options "nosniff"
+</IfModule>
+
+# Hide directory listings.
+Options -Indexes
